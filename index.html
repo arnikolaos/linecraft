@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAD Minimal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="viewport-gl"></canvas>
+    <canvas id="viewport"></canvas>
+
+    <div class="hud hud-left">
+      <div class="hud-row"><span class="hud-label">MODE</span><span id="hud-mode" class="hud-value">IDLE</span></div>
+      <div class="hud-row hud-row-snap"><span class="hud-label">SNAP</span><span id="hud-snap" class="hud-value">GRID+END</span></div>
+      <div id="snap-bar" class="snap-bar">
+        <button data-snap="END">END</button>
+        <button data-snap="MID">MID</button>
+        <button data-snap="CENTER">CEN</button>
+        <button data-snap="QUADRANT">QUAD</button>
+        <button data-snap="INTERSECTION">INT</button>
+        <button data-snap="PERP">PERP</button>
+        <button data-snap="PARALLEL">PAR</button>
+        <button data-snap="TANGENT">TAN</button>
+        <button data-snap="NEAREST">NEAR</button>
+        <button data-snap="GRID">GRID</button>
+      </div>
+      <div class="hud-row"><span class="hud-label">AXIS</span><span id="hud-axis" class="hud-value">FREE</span></div>
+      <div class="hud-row"><span class="hud-label">GRID</span><span id="hud-grid" class="hud-value">1.0</span></div>
+      <div class="hud-row"><span class="hud-label">LAYER</span><span id="hud-layer" class="hud-value">0</span></div>
+      <div class="hud-row"><span class="hud-label">UNITS</span><span id="hud-units" class="hud-value">M</span></div>
+      <div class="hud-row"><span class="hud-label">AUTO</span><span id="hud-autosave" class="hud-value">ON</span></div>
+      <div class="hud-row"><span class="hud-label">ZOOM</span><span id="hud-zoom" class="hud-value">1.00x</span></div>
+      <div class="hud-row"><span class="hud-label">LIVE</span><span id="hud-live" class="hud-value">--</span></div>
+    </div>
+
+    <div class="hud hud-right">
+      <div class="hud-title-row">
+        <div class="hud-title">PRECISION LOG</div>
+        <button id="precision-toggle" class="hud-icon" title="Toggle log">LOG v</button>
+      </div>
+      <div id="precision-live" class="precision-live"></div>
+      <div id="precision-log" class="precision-log"></div>
+      <div class="hud-title">HINTS</div>
+      <div class="hints">
+        <div>Type commands: PENCIL, ARC, COMPASS, ARC3, PIE, CIRCLE, RECT, FILLET, ERASE, TRIM, EXTEND, OFFSET, INSET, OUTSET, ARRAY, DIM, AREA, JOIN, CLOSE, XLINE, GUIDE, PARALLEL, PERP</div>
+        <div>PENCIL: click to draw edges, Enter finishes, Shift+Enter closes</div>
+        <div>PENCIL: edge snap continues and splits; proximity-click closes</div>
+        <div>PENCIL ARC: press A, click end, click bulge point</div>
+        <div>ARC: 2-point arc (start, end, bulge)</div>
+        <div>ARC3: 3-point arc (start, mid, end)</div>
+        <div>COMPASS: center arc (center, radius, end or angle)</div>
+        <div>PIE: compass arc with center legs</div>
+        <div>Arc angle input (COMPASS/PIE): 10o, 45deg, -90 for clockwise, +90 for CCW (use ABS for absolute)</div>
+        <div>COMPASS/PIE: press + or - to flip sweep direction while drawing</div>
+        <div>COMPASS/PIE: angle snap 45/90/180/360 (hover to snap)</div>
+        <div>Hotkeys: G move, S scale, GG vertex slide, A arc in Pencil</div>
+        <div>Axis lock: X/Y/Z, Ortho toggle: F8, Grid snap: F3, Grid: F7</div>
+        <div>Pan: Space + Drag, Zoom: Wheel</div>
+        <div>Import/Export: DXFIN / DXFOUT, Layers: LAYER name</div>
+        <div>Save/Load: SAVE, LOAD, Autosave: AUTOSAVE ON/OFF</div>
+        <div>OSNAP: END MID CENTER QUAD INT PERP PAR TAN NEAR GRID (includes curves)</div>
+        <div>POLAR: constraint on/off or degrees (POLAR 45)</div>
+        <div>HELP: type /HELP</div>
+        <div>Inference: hover edges/axes to borrow parallel/perp until the next click</div>
+        <div>B: set snap base point</div>
+        <div>Input: x,y | @x,y | @len&lt;angle | len (use X/Y or @len&lt;90 for 90deg)</div>
+        <div>Offset: pick line, type distance, pick side</div>
+        <div>Array: pick base, pick offset, type count</div>
+        <div>Regions: select closed shapes to see area/perimeter</div>
+        <div>Area: pick closed region, optional label point</div>
+        <div>Join: select lines/polys, Enter to join</div>
+        <div>Trim: click or drag to trim; Shift+click sets boundary</div>
+        <div>Eraser: ERASE for direct trim; Alt erases chains, Shift preserves intersections</div>
+        <div>Close: CLOSE to close a polyline gap</div>
+        <div>Guides: PARALLEL or PERP, pick line then point</div>
+        <div>Snap override: Ctrl(GRID), Alt(PERP+PAR)</div>
+        <div>Snap override: Ctrl+Shift(INT), Alt+Shift(CEN+QUAD), Ctrl+Alt(NEAR)</div>
+        <div>Snap cycle: Tab / Shift+Tab</div>
+        <div>Enter: repeat last command</div>
+        <div>Pencil: Shift+Enter closes chain</div>
+        <div>Toolbar: T or TOOLBAR</div>
+      </div>
+
+      <div class="hud-title">LAYERS</div>
+      <div id="layer-list" class="layer-list"></div>
+    </div>
+
+    <div id="toolbar" class="toolbar">
+      <button data-cmd="PENCIL">✎ PENCIL</button>
+      <button data-cmd="ARC">ARC</button>
+      <button data-cmd="COMPASS">COMPASS</button>
+      <button data-cmd="ARC3">ARC3</button>
+      <button data-cmd="PIE">PIE</button>
+      <button data-cmd="CIRCLE">CIRCLE</button>
+      <button data-cmd="RECT">RECT</button>
+      <button data-cmd="GUIDE">GUIDE</button>
+      <button data-cmd="MOVE">MOVE</button>
+      <button data-cmd="ERASE">⌫ ERASE</button>
+      <button data-cmd="TRIM">TRIM</button>
+      <button data-cmd="EXTEND">EXTEND</button>
+      <button data-cmd="PARALLEL">PAR</button>
+      <button data-cmd="PERP">PERP</button>
+      <button data-cmd="FILLET">FILLET</button>
+      <button data-cmd="OFFSET">OFFSET</button>
+      <button data-cmd="DIM">DIM</button>
+      <button data-cmd="AREA">AREA</button>
+      <button data-cmd="JOIN">JOIN</button>
+      <button data-cmd="ARRAY">ARRAY</button>
+      <button data-action="snap">SNAP</button>
+      <button data-action="grid">GRID</button>
+      <button data-action="undo">UNDO</button>
+      <button data-action="redo">REDO</button>
+      <button data-action="save">SAVE</button>
+      <button data-action="load">LOAD</button>
+      <button data-action="toggle">HIDE</button>
+    </div>
+
+    <div class="cmdline">
+      <span class="cmd-prompt">></span>
+      <input id="command-input" type="text" spellcheck="false" autocomplete="off" />
+      <div id="command-suggestions" class="cmd-suggestions"></div>
+      <span id="cmd-status" class="cmd-status">READY</span>
+    </div>
+  </div>
+
+  <input id="file-input" type="file" accept=".dxf,.json" hidden />
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

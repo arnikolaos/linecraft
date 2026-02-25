@@ -1,0 +1,365 @@
+:root {
+  color-scheme: dark;
+  --bg: #090c0f;
+  --bg-soft: #0d1117;
+  --grid: rgba(48, 70, 65, 0.35);
+  --grid-strong: rgba(70, 110, 98, 0.6);
+  --accent: #3df5b4;
+  --accent-dim: rgba(61, 245, 180, 0.6);
+  --warn: #f5c542;
+  --text: #cde7dd;
+  --text-dim: rgba(205, 231, 221, 0.65);
+  --shadow: rgba(0, 0, 0, 0.6);
+  --panel: rgba(8, 16, 14, 0.78);
+  --panel-border: rgba(61, 245, 180, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  font-family: "Share Tech Mono", "Cascadia Mono", "Fira Mono", "Menlo", monospace;
+  color: var(--text);
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(61, 245, 180, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(61, 245, 180, 0.04), transparent 45%),
+    linear-gradient(160deg, #0a0e12 0%, #06090b 100%);
+}
+
+#viewport,
+#viewport-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+}
+
+#viewport-gl {
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  top: 20px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hud-left {
+  left: 20px;
+  width: 220px;
+}
+
+.hud-right {
+  right: 20px;
+  width: 320px;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.hud-label {
+  color: var(--text-dim);
+}
+
+.hud-value {
+  text-align: right;
+}
+
+.hud-row-snap {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hud-row-snap .hud-value {
+  text-align: left;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.snap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+
+.snap-bar.disabled {
+  opacity: 0.5;
+}
+
+.snap-bar button {
+  background: rgba(10, 20, 16, 0.9);
+  border: 1px solid rgba(61, 245, 180, 0.2);
+  color: var(--text-dim);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 5px;
+  cursor: pointer;
+}
+
+.snap-bar button.active {
+  color: var(--accent);
+  border-color: rgba(61, 245, 180, 0.6);
+}
+
+.snap-bar.override button.active {
+  background: rgba(61, 245, 180, 0.12);
+}
+
+.hud-title {
+  margin-top: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--accent-dim);
+}
+
+.hud-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-icon {
+  background: rgba(10, 20, 16, 0.9);
+  border: 1px solid rgba(61, 245, 180, 0.2);
+  color: var(--text-dim);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.hud-icon:hover {
+  border-color: rgba(61, 245, 180, 0.6);
+  color: var(--accent);
+}
+
+.precision-log {
+  font-size: 12px;
+  color: var(--text);
+  min-height: 60px;
+}
+
+.precision-live {
+  font-size: 11px;
+  color: var(--accent);
+  min-height: 14px;
+  letter-spacing: 0.05em;
+}
+
+.precision-log.hidden {
+  display: none;
+}
+
+.layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.layer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid rgba(61, 245, 180, 0.15);
+  background: rgba(6, 12, 10, 0.6);
+  cursor: pointer;
+}
+
+.layer-item.active {
+  border-color: rgba(61, 245, 180, 0.6);
+  color: var(--accent);
+}
+
+.layer-visibility {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.layer-visibility.hidden {
+  color: rgba(245, 197, 66, 0.7);
+}
+
+.layer-label {
+  flex: 1;
+}
+
+.layer-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.layer-btn {
+  background: rgba(10, 20, 16, 0.9);
+  border: 1px solid rgba(61, 245, 180, 0.2);
+  color: var(--text-dim);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.layer-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hints {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.cmdline {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(7, 12, 10, 0.86);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 8px 24px var(--shadow);
+  text-transform: uppercase;
+  z-index: 5;
+}
+
+.cmd-prompt {
+  color: var(--accent);
+}
+
+#command-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  text-transform: uppercase;
+}
+
+.cmd-suggestions {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 46px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: rgba(7, 12, 10, 0.92);
+  border: 1px solid rgba(61, 245, 180, 0.2);
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  display: none;
+  padding: 6px;
+}
+
+.cmd-suggestions.visible {
+  display: block;
+}
+
+.cmd-suggestion {
+  padding: 4px 6px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.cmd-suggestion.active {
+  color: var(--accent);
+  background: rgba(61, 245, 180, 0.08);
+}
+
+.toolbar {
+  position: absolute;
+  left: 20px;
+  top: 160px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 360px;
+  padding: 10px;
+  background: rgba(7, 12, 10, 0.86);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 8px 24px var(--shadow);
+  z-index: 4;
+}
+
+.toolbar.hidden {
+  display: none;
+}
+
+.toolbar button {
+  background: rgba(10, 20, 16, 0.9);
+  border: 1px solid rgba(61, 245, 180, 0.2);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.toolbar button:hover {
+  border-color: rgba(61, 245, 180, 0.6);
+  color: var(--accent);
+}
+
+.cmd-status {
+  font-size: 11px;
+  color: var(--accent-dim);
+}
+
+.selection-ghost {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed var(--accent-dim);
+}
+
+@media (max-width: 900px) {
+  .hud-right {
+    display: none;
+  }
+
+  .hud-left {
+    width: 180px;
+  }
+
+  .cmdline {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+}

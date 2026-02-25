@@ -1,0 +1,13 @@
+.DS_Store
+*.log
+*.tmp
+*.swp
+cad-session-*.json
+*.dxf
+
+wasm/target/
+wasm/pkg/
+wasm/node_modules/
+node_modules/
+dist/
+src-tauri/target/
